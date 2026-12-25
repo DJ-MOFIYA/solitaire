@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,13 +28,14 @@
     <style>
         /* --- Themes & CSS Variables --- */
         :root {
-            --bg-color: #076324;
-            --bg-grad: #044218;
+            --bg-color: #212121;
+            --bg-grad: #260a0f;
             --table-text: #ffffff;
+            --table-image: url("solitaire-table.png");
             
-            --card-back-color: #1a4f8b;
+            --card-back-color: #212121;
             --pattern-color: rgba(255,255,255,0.15);
-            --card-back-pattern: repeating-linear-gradient(45deg, var(--pattern-color), var(--pattern-color) 4px, transparent 4px, transparent 8px);
+            --card-back-pattern: none;
             
             /* Dynamically calculated by JS for precise centering */
             --card-w: 80px;
@@ -44,7 +46,10 @@
         /* --- Global Layout --- */
         body {
             background-color: var(--bg-color);
-            background-image: radial-gradient(circle at center, var(--bg-color), var(--bg-grad));
+            background-image: var(--table-image, radial-gradient(circle at center, var(--bg-color), var(--bg-grad)));
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             color: var(--table-text);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0; padding: 20px 10px 60px 10px; /* 60px bottom padding protects the drawer handle */
@@ -68,7 +73,7 @@
         }
         .stats {
             display: flex; justify-content: center; align-items: center; gap: 20px;
-            font-size: 15px; font-weight: bold; 
+            font-size: 15px; font-weight: bold;
             text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
         }
         .stats span { opacity: 0.9; }
@@ -122,7 +127,7 @@
         .card-inner {
             position: relative; width: 100%; height: 100%;
             transform-style: preserve-3d;
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .card.face-up .card-inner { transform: rotateY(180deg); }
         
@@ -133,13 +138,16 @@
         }
         .card-front {
             background: white; border: 1px solid #aaa;
-            transform: rotateY(180deg); 
+            transform: rotateY(180deg);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             color: #111; text-shadow: none;
         }
         .card-back {
             background-color: var(--card-back-color);
-            background-image: var(--card-back-pattern);
+            background-image: url("mofiya-logo.png"), var(--card-back-pattern);
+            background-size: 136% auto, auto;
+            background-position: center, center;
+            background-repeat: no-repeat, repeat;
             border: 2px solid rgba(255,255,255,0.8);
             transition: background 0.3s;
         }
@@ -169,14 +177,14 @@
         .drawer-handle-area {
             height: 40px; width: 100%;
             background: transparent;
-            display: flex; align-items: center; justify-content: center; 
+            display: flex; align-items: center; justify-content: center;
             cursor: pointer;
             pointer-events: auto;
         }
         .drawer-handle {
-            width: 48px; height: 6px; 
-            background: rgba(255,255,255,0.75); 
-            border-radius: 3px; 
+            width: 48px; height: 6px;
+            background: rgba(255,255,255,0.75);
+            border-radius: 3px;
             box-shadow: 0 1px 4px rgba(0,0,0,0.3);
             transition: background 0.2s;
         }
@@ -199,8 +207,8 @@
         .setting-group h3 { margin: 0 0 8px 0; font-size: 14px; color: #555; text-transform: uppercase; letter-spacing: 0.5px;}
         
         .scroll-row {
-            display: flex; gap: 12px; overflow-x: auto; 
-            padding: 8px; margin: -8px; 
+            display: flex; gap: 12px; overflow-x: auto;
+            padding: 8px; margin: -8px;
             scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
         }
         .scroll-row::-webkit-scrollbar { display: none; }
@@ -210,8 +218,8 @@
             border: 2px solid rgba(0,0,0,0.1); cursor: pointer; padding: 0;
             scroll-snap-align: start; transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .swatch-btn.active, .pattern-btn.active { 
-            border: 4px solid #333; box-shadow: 0 2px 8px rgba(0,0,0,0.4); 
+        .swatch-btn.active, .pattern-btn.active {
+            border: 4px solid #333; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
         }
         .pattern-btn { background-color: #888; }
 
@@ -293,15 +301,15 @@
         // --- Layout Engine (Perfect Centering & Exact Height) ---
         function calculateLayout() {
             const board = document.getElementById('board');
-            let availableW = window.innerWidth * 0.92; 
-            if (availableW > 800) availableW = 800; 
+            let availableW = window.innerWidth * 0.92;
+            if (availableW > 800) availableW = 800;
             
-            let w = availableW / 8.08; 
-            if (w > 85) w = 85; 
+            let w = availableW / 8.08;
+            if (w > 85) w = 85;
             
             CARD_W = w;
-            CARD_H = w * 1.45; 
-            GAP = w * 0.18; 
+            CARD_H = w * 1.45;
+            GAP = w * 0.18;
 
             let boardWidth = (7 * CARD_W) + (6 * GAP);
             board.style.width = boardWidth + 'px';
@@ -339,7 +347,7 @@
         // --- Initialization ---
         function setupDOM() {
             const board = document.getElementById('board');
-            board.innerHTML = ''; 
+            board.innerHTML = '';
             calculateLayout(); // Initializes variables
 
             const createPh = (x, y, cls, extra='', id='') => {
@@ -401,7 +409,7 @@
                 }
             }
             piles.stock = shuffled;
-            calculateLayout(); 
+            calculateLayout();
             renderAll();
         }
 
@@ -423,7 +431,7 @@
         }
 
         function updateCard(card, x, y, z, faceUp) {
-            if (draggedCards.includes(card)) return; 
+            if (draggedCards.includes(card)) return;
             card.isFaceUp = faceUp;
             card.el.style.zIndex = z;
             card.el.style.left = `${x}px`;
@@ -551,7 +559,7 @@
             pointerStartX = e.clientX; pointerStartY = e.clientY;
             draggedCards = draggables;
             dragSourcePile = pileInfo.id;
-            isDragging = false; 
+            isDragging = false;
             boardEl.setPointerCapture(e.pointerId);
         });
 
@@ -570,7 +578,7 @@
             }
             
             if (isDragging) {
-                e.preventDefault(); 
+                e.preventDefault();
                 draggedCards.forEach(c => {
                     c.el.style.left = `${c.startX + dx}px`;
                     c.el.style.top = `${c.startY + dy}px`;
@@ -615,7 +623,7 @@
 
             draggedCards.forEach(c => c.el.classList.remove('dragging'));
             draggedCards = []; dragSourcePile = null; isDragging = false;
-            renderAll(); 
+            renderAll();
         });
 
         // --- Timer & Data ---
@@ -662,7 +670,8 @@
                 { bg: '#b71c1c', grad: '#7f0000', text: '#fff' }, // Red
                 { bg: '#5d4037', grad: '#3e2723', text: '#fff' }, // Brown
                 { bg: '#212121', grad: '#000000', text: '#fff' }, // Black
-                { bg: '#f5f5f5', grad: '#e0e0e0', text: '#111' }  // White
+                { bg: '#f5f5f5', grad: '#e0e0e0', text: '#111' }, // White
+                { bg: '#212121', grad: '#260a0f', text: '#fff', image: 'url("solitaire-table.png")', name: 'Mo Fiya' } // Custom table
             ],
             card: [
                 '#1a4f8b', // Blue
@@ -687,9 +696,9 @@
         };
 
         function initSettings() {
-            const tC = localStorage.getItem('ss_table') || 0;
-            const cC = localStorage.getItem('ss_card') || 0;
-            const pC = localStorage.getItem('ss_pattern') || 0;
+            const tC = localStorage.getItem('ss_table') || 8;
+            const cC = localStorage.getItem('ss_card') || 6;
+            const pC = localStorage.getItem('ss_pattern') || 4;
 
             const makeRow = (id, arr, type, activeIdx, callback) => {
                 const c = document.getElementById(id); c.innerHTML = '';
@@ -697,19 +706,25 @@
                     const b = document.createElement('button');
                     b.className = type === 'pattern' ? 'pattern-btn' : 'swatch-btn';
                     
-                    if (type === 'table') { 
-                        b.style.backgroundColor = val.bg; 
+                    if (type === 'table') {
+                        b.style.backgroundColor = val.bg;
                     } else if (type === 'card') {
-                        b.style.backgroundColor = val; 
+                        b.style.backgroundColor = val;
                     }
 
                     if (type === 'table' || type === 'card') {
-                        b.style.backgroundImage = 'radial-gradient(circle, transparent 20%, rgba(0,0,0,0.25))';
+                        b.style.backgroundImage = type === 'table' && val.image ? val.image : 'radial-gradient(circle, transparent 20%, rgba(0,0,0,0.25))';
+                        if (type === 'table' && val.image) {
+                            b.style.backgroundSize = 'cover';
+                            b.style.backgroundPosition = 'center';
+                            b.title = val.name;
+                            b.setAttribute('aria-label', val.name);
+                        }
                     }
 
-                    if (type === 'pattern') { 
+                    if (type === 'pattern') {
                         if(val !== 'none') {
-                            b.style.backgroundImage = val.replace(/var\(--pattern-color\)/g, 'rgba(255,255,255,0.4)'); 
+                            b.style.backgroundImage = val.replace(/var\(--pattern-color\)/g, 'rgba(255,255,255,0.4)');
                         } else {
                             b.style.backgroundImage = 'none';
                         }
@@ -731,9 +746,9 @@
         }
 
         function applyTheme() {
-            const tIdx = localStorage.getItem('ss_table') || 0;
-            const cIdx = localStorage.getItem('ss_card') || 0;
-            const pIdx = localStorage.getItem('ss_pattern') || 0;
+            const tIdx = localStorage.getItem('ss_table') || 8;
+            const cIdx = localStorage.getItem('ss_card') || 6;
+            const pIdx = localStorage.getItem('ss_pattern') || 4;
 
             const t = themeData.table[tIdx];
             const c = themeData.card[cIdx];
@@ -742,10 +757,12 @@
             const pColor = c === '#f5f5f5' ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.15)';
 
             const r = document.documentElement;
-            r.style.setProperty('--bg-color', t.bg); 
+            r.style.setProperty('--bg-color', t.bg);
             r.style.setProperty('--bg-grad', t.grad);
+            if (t.image) r.style.setProperty('--table-image', t.image);
+            else r.style.setProperty('--table-image', 'radial-gradient(circle at center, var(--bg-color), var(--bg-grad))');
             r.style.setProperty('--table-text', t.text);
-            r.style.setProperty('--card-back-color', c); 
+            r.style.setProperty('--card-back-color', c);
             r.style.setProperty('--pattern-color', pColor);
             r.style.setProperty('--card-back-pattern', pStyle);
         }
